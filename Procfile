@@ -1,1 +1,1 @@
-web: gunicorn rockfall_model:app
+web: gunicorn app:app

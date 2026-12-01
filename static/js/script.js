@@ -82,14 +82,12 @@ calculateBtn.addEventListener("click", function () {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(userInputMine),
   })
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("Network response was not ok");
-      }
-      return response.json();
-    })
+    .then((response) => response.json())
     .then((data) => {
-      // Display results in the info box
+      if (data.error) {
+        document.getElementById("info-box").innerHTML =`<p style="color:red">${data.error}</p>`;
+        return;
+      }
       document.getElementById("info-box").innerHTML = `
             <div class="info-container">
                 <h3>${data.name}</h3>
@@ -142,6 +140,10 @@ if (Array.isArray(mines) && mines.length > 0) {
         })
           .then((r) => r.json())
           .then((data) => {
+            if (data.error) {
+              document.getElementById("info-box").innerHTML =`<p style="color:red">${data.error}</p>`;
+              return;
+            }
             document.getElementById("info-box").innerHTML = `
              <div class="info-container">
             <h3>${data.name}</h3>
