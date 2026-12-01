@@ -43,21 +43,7 @@ slopeAngleRange.addEventListener("input", () => {
 // Update results when rock type changes
 rockTypeSelect.addEventListener("change", updateResults);
 
-function updateResults() {
-  document
-    .querySelectorAll(".feature")[0]
-    .querySelector(".feature-value").textContent =
-    rainfallInput.value + " mm/hr";
-
-  document
-    .querySelectorAll(".feature")[1]
-    .querySelector(".feature-value").textContent =
-    rockTypeSelect.options[rockTypeSelect.selectedIndex].text;
-
-  document
-    .querySelectorAll(".feature")[2]
-    .querySelector(".feature-value").textContent = slopeAngleInput.value + "°";
-}
+function updateResults() {}
 
 // Calculate button handler
 calculateBtn.addEventListener("click", function () {
@@ -66,7 +52,7 @@ calculateBtn.addEventListener("click", function () {
   const slopeAngle = slopeAngleInput.value;
   const rockType = rockTypeSelect.value;
 
-  // Create a mock mine object with the input data
+  //mock mine object with the input data
   const userInputMine = {
     name: "User Input Location",
     lat: map.getCenter().lat, // Use current map center
@@ -287,19 +273,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
 const chatbotButton = document.getElementById("chatbotButton");
 const chatContainer = document.getElementById("chatContainer");
-const chatbotIcon = document.querySelector('.chatbot-icon');
 
 let isChatOpen = false;
 
 chatbotButton.addEventListener("click", () => {
   isChatOpen = !isChatOpen;
-
-  if (isChatOpen) {
-    chatContainer.classList.add("active");
-    chatbotButton.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/4711/4711984.png" alt="Chatbot" class="chatbot-icon">';
-  } else {
-    chatContainer.classList.remove("active");
-    chatbotButton.innerHTML = '<img src="https://cdn-icons-png.flaticon.com/512/4711/4711984.png" alt="Chatbot" class="chatbot-icon">';
-  }
-});
+  chatContainer.classList.toggle("active", isChatOpen);
+});;
 

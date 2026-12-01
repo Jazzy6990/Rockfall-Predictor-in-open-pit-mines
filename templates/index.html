@@ -4,112 +4,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mine Risk Assessment</title>
+    <title>Rockfall Predictor | Mine Risk Assessment</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
-    <link rel="stylesheet" href="../static/css/styles.css">
 </head>
 
 <body>
-    <section class="parentContainer">
-        <header class="header">
-            <div class="nameContainer">
-                <h1>Rockfall Predictor</h1>
-            </div>
-            <div class="navbar">
-                <div class="navOptions">
-                    <p>Dashboard</p>
+    <header class="header">
+        <div class="header-inner">
+            <div class="brand">
+                <i class="fas fa-mountain brand-icon"></i>
+                <div>
+                    <h1>Rockfall Predictor</h1>
+                    <p class="tagline">ML-based rockfall risk assessment for open-pit mines</p>
                 </div>
             </div>
-        </header>
-        <main class="main">
-            <section class="hero-container">
-                <div class="map-container hero-child">
-                    <div id="map"></div>
-                </div>
-                <div id="risk-alert-container" class="risk-alert-container">
-                    <div class="risk-alert-header">
-                        <h3> High Risk Mines Alert</h3>
-                    </div>
-                    <div id="risk-alert-content" class="risk-alert-content">
-                    </div>
-                </div>
-            </section>
-            <section class="input-container">
-                <div class="input-section">
-                    <h2>Mine Parameters</h2>
+            <span class="badge-demo">Demo &middot; synthetic training data</span>
+        </div>
+    </header>
 
-                    <div class="form-group">
-                        <label for="rainfall">Rainfall, last 7 days</label>
-                        <div class="input-with-unit">
-                            <input type="number" id="rainfall" min="0" max="500" value="75" step="5">
-                            <span class="unit">mm</span>
-                        </div>
-                        <input type="range" id="rainfall-range" min="0" max="500" value="75" step="5">
-                        <div class="range-values">
-                            <span>0 mm</span>
-                            <span>250 mm</span>
-                            <span>500 mm</span>
-                        </div>
-                    </div>
+    <main class="main">
+        <section class="stats">
+            <div class="stat">
+                <i class="fas fa-location-dot"></i>
+                <div><strong>{{ mines|length }}</strong><span>Mines monitored</span></div>
+            </div>
+            <div class="stat">
+                <i class="fas fa-cloud-rain"></i>
+                <div><strong>Live</strong><span>7-day rainfall (Open-Meteo)</span></div>
+            </div>
+            <div class="stat">
+                <i class="fas fa-brain"></i>
+                <div><strong>Random Forest</strong><span>Slope, rainfall, rock type</span></div>
+            </div>
+        </section>
 
-                    <div class="form-group">
-                        <label for="rock-type">Rock Type</label>
-                        <select id="rock-type">
-                            <option value="granite">Granite</option>
-                            <option value="limestone">Limestone</option>
-                            <option value="sandstone">Sandstone</option>
-                            <option value="shale">Shale</option>
-                            <option value="coal">Coal</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
+        <section class="hero-container">
+            <div class="card map-card">
+                <div id="map"></div>
+            </div>
 
-                    <div class="form-group">
-                        <label for="slope-angle">Slope Angle</label>
-                        <div class="input-with-unit">
-                            <input type="number" id="slope-angle" min="5" max="90" value="45" step="5">
-                            <span class="unit">°</span>
-                        </div>
-                        <input type="range" id="slope-angle-range" min="5" max="90" value="45" step="5">
-                        <div class="range-values">
-                            <span>5°</span>
-                            <span>47.5°</span>
-                            <span>90°</span>
-                        </div>
-                    </div>
-
-                    <button class="btn" id="calculate-btn">
-                        <i class="fas fa-calculator"></i> Calculate Risk
-                    </button>
+            <div id="risk-alert-container" class="card risk-alert-container">
+                <div class="risk-alert-header">
+                    <h3><i class="fas fa-triangle-exclamation"></i> High Risk Mines</h3>
                 </div>
-                <div class="mapInfo hero-child">
-                    <div class="info-panel">
-                        <h2>Mine Information</h2>
-                        <div id="info-box">
-                            <p id="default-info">Select a mine from the map to see details</p>
-                        </div>
+                <div id="risk-alert-content" class="risk-alert-content">
+                    <div class="no-high-risk">Checking all mines&hellip;</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="input-container">
+            <div class="card input-section">
+                <h2>Custom Assessment</h2>
+                <p class="card-sub">Adjust the parameters and calculate the risk.</p>
+
+                <div class="form-group">
+                    <label for="rainfall">Rainfall (last 7 days)</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="rainfall" min="0" max="500" value="75" step="5">
+                        <span class="unit">mm</span>
+                    </div>
+                    <input type="range" id="rainfall-range" min="0" max="500" value="75" step="5">
+                    <div class="range-values">
+                        <span>0</span>
+                        <span>250</span>
+                        <span>500 mm</span>
                     </div>
                 </div>
-            </section>
-        </main>
-        <footer class="footer">
-            <div class="footer-nav-option footer-child">
-                <p class="footer-child-header">Navigation</p>
-                <a class="footer-child-body" href="#">Dashboard</a>
+
+                <div class="form-group">
+                    <label for="rock-type">Rock Type</label>
+                    <select id="rock-type">
+                        <option value="granite">Granite</option>
+                        <option value="limestone">Limestone</option>
+                        <option value="sandstone">Sandstone</option>
+                        <option value="shale">Shale</option>
+                        <option value="coal">Coal</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="slope-angle">Slope Angle</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="slope-angle" min="5" max="90" value="45" step="5">
+                        <span class="unit">&deg;</span>
+                    </div>
+                    <input type="range" id="slope-angle-range" min="5" max="90" value="45" step="5">
+                    <div class="range-values">
+                        <span>5&deg;</span>
+                        <span>47.5&deg;</span>
+                        <span>90&deg;</span>
+                    </div>
+                </div>
+
+                <button class="btn" id="calculate-btn">
+                    <i class="fas fa-calculator"></i> Calculate Risk
+                </button>
             </div>
-            <div class="contactUs footer-child">
-                <p class="footer-child-header">Contact Us</p>
-                <p class="footer-child-body">shobhitvishal377@gmail.com</p>
+
+            <div class="card info-panel">
+                <h2>Mine Information</h2>
+                <div id="info-box">
+                    <p id="default-info"><i class="fas fa-hand-pointer"></i><br>Click a mine on the map, or calculate a custom assessment, to see details.</p>
+                </div>
             </div>
-            <div class="teamName footer-child">
-                <h2>Team BranchOut</h2>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <div>
+                <p class="footer-title">Rockfall Predictor</p>
+                <p class="footer-note">Proof-of-concept. Model trained on synthetic data and mine parameters are
+                    approximate estimates. Not a substitute for geotechnical assessment.</p>
             </div>
-        </footer>
-    </section>
-    
-    <button class="chatbot-button" id="chatbotButton">
-       <img src="https://cdn-icons-png.flaticon.com/512/4711/4711984.png" alt="Chatbot" class="chatbot-icon">
+            <div class="footer-contact">
+                <p class="footer-title">Contact</p>
+                <p class="footer-note">shobhitvishal377@gmail.com</p>
+                <p class="footer-note">Team BranchOut</p>
+            </div>
+        </div>
+    </footer>
+
+    <button class="chatbot-button" id="chatbotButton" aria-label="Open chatbot">
+        <img src="{{ url_for('static', filename='img/chatbot.jpg') }}" alt="Chatbot" class="chatbot-icon">
     </button>
 
     <div class="chat-container" id="chatContainer">
@@ -117,18 +141,12 @@
             style="height: 100%; min-height: 700px" frameborder="0"></iframe>
     </div>
 
-
-
-
     <!-- Hidden element to pass mines data to JavaScript -->
     <script id="mines-data" type="application/json">
         {{ mines|tojson }}
     </script>
 
-    <!-- JavaScript libraries -->
     <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-
-    <!-- Our JavaScript code -->
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 </body>
 
