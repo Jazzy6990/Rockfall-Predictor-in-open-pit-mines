@@ -82,6 +82,15 @@ python app.py
 
 Open **http://127.0.0.1:5000** in your browser.
 
+## Run with Docker
+
+```bash
+docker build -t rockfall-predictor .
+docker run -p 5000:5000 rockfall-predictor
+```
+
+Then open http://localhost:5000.
+
 ## Project Structure
 
 ```
