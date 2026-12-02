@@ -52,11 +52,11 @@ calculateBtn.addEventListener("click", function () {
   const slopeAngle = slopeAngleInput.value;
   const rockType = rockTypeSelect.value;
 
-  //mock mine object with the input data
+  //mine object with mock data
   const userInputMine = {
     name: "User Input Location",
-    lat: map.getCenter().lat, // Use current map center
-    lon: map.getCenter().lng, // Use current map center
+    lat: map.getCenter().lat, 
+    lon: map.getCenter().lng, 
     rainfall: rainfall,
     slope_angle: slopeAngle,
     rock_type: rockType,
